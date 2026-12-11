@@ -37,6 +37,7 @@ coverage/
 .vercel/
 /.agents/
 /.specify/
+/.tools/
 .DS_Store
 Thumbs.db
 

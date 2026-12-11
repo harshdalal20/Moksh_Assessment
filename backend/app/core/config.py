@@ -10,6 +10,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_ENV_FILE = REPO_ROOT / ".env"
+DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
 
 
 class Settings(BaseSettings):
@@ -32,7 +33,8 @@ class Settings(BaseSettings):
         default=50, ge=1, le=500, alias="FLOORPLANCAD_SUBSET_LIMIT"
     )
     gemini_api_key: str = Field(default="", alias="GEMINI_API_KEY")
-    gemini_model: str = Field(default="gemini-2.5-flash", alias="GEMINI_MODEL")
+    gemini_model: str = Field(default=DEFAULT_GEMINI_MODEL, alias="GEMINI_MODEL")
+    tesseract_cmd: str = Field(default="", alias="TESSERACT_CMD")
     gemini_timeout_seconds: float = Field(
         default=60.0, ge=5.0, le=300.0, alias="GEMINI_TIMEOUT_SECONDS"
     )

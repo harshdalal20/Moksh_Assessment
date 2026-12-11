@@ -13,6 +13,7 @@
 .agents
 .specify
 .vscode
+.tools
 storage
 frontend
 backend/tests

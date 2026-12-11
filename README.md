@@ -38,7 +38,7 @@ DEFAULT_USER_IDENTITY=local-engineer
 FLOORPLANCAD_SUBSET_LIMIT=50
 VITE_API_BASE_URL=http://localhost:8000/api/v1
 GEMINI_API_KEY=
-GEMINI_MODEL=gemini-2.5-flash
+GEMINI_MODEL=gemini-3.5-flash-lite
 ```
 
 ---
@@ -109,7 +109,11 @@ not compatible with Vercel Functions without an architectural change. Configure
 `DATABASE_URL`, `GEMINI_API_KEY` (for AI extraction), an absolute persistent
 `STORAGE_ROOT`, and `CORS_ORIGINS` containing the exact Vercel frontend origin.
 Preview deployment origins must also be allowed if previews access the API.
-Install Tesseract on the backend host to enable OCR.
+Install Tesseract on the backend host to enable OCR. On Windows, install
+`UB-Mannheim.TesseractOCR` using WinGet, or set `TESSERACT_CMD` in `.env` to the
+full path of an installed `tesseract.exe`. The backend also detects the default
+Windows installation directories and `.tools/tesseract/tesseract.exe` in the
+repository. The Render Docker image already installs Tesseract.
 
 From the repository root, install `backend/requirements.txt`. Then, from
 `backend/`, run `alembic upgrade head` and `python -m app.core.seed`, followed by:

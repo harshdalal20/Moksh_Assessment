@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 import shutil
 from dataclasses import dataclass, field
@@ -12,14 +13,35 @@ import cv2
 import pytesseract
 from pytesseract import Output
 
+from app.core.config import REPO_ROOT, get_settings
+
 _WINDOWS_TESSERACT_CANDIDATES = (
     Path(r"C:\Program Files\Tesseract-OCR\tesseract.exe"),
     Path(r"C:\Program Files (x86)\Tesseract-OCR\tesseract.exe"),
+    Path(os.environ.get("LOCALAPPDATA", str(Path.home() / "AppData" / "Local")))
+    / "Programs" / "Tesseract-OCR" / "tesseract.exe",
+    REPO_ROOT / ".tools" / "tesseract" / "tesseract.exe",
 )
 
 
 def _configure_tesseract() -> str:
     """Locate the Tesseract executable and configure pytesseract."""
+    configured = get_settings().tesseract_cmd.strip()
+    if configured:
+        found = shutil.which(configured)
+        candidate = Path(configured).expanduser()
+        if not candidate.is_absolute():
+            candidate = REPO_ROOT / candidate
+        if not found and candidate.is_file():
+            found = str(candidate)
+        if not found:
+            raise RuntimeError(
+                "TESSERACT_CMD does not point to an installed Tesseract executable. "
+                "Update TESSERACT_CMD or remove it to use automatic discovery."
+            )
+        pytesseract.pytesseract.tesseract_cmd = found
+        return found
+
     found = shutil.which("tesseract")
     if found:
         pytesseract.pytesseract.tesseract_cmd = found
@@ -32,7 +54,8 @@ def _configure_tesseract() -> str:
             return cmd
 
     raise RuntimeError(
-        "Tesseract OCR executable was not found. Install Tesseract-OCR and ensure it is on PATH."
+        "Tesseract OCR executable was not found. Install Tesseract-OCR and ensure it is on PATH, "
+        "or set TESSERACT_CMD in the backend environment to its executable path."
     )
 
 

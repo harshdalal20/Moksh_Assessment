@@ -16,7 +16,7 @@ import httpx
 from fastapi import status
 
 from app.core.errors import AppError
-from app.core.config import Settings
+from app.core.config import DEFAULT_GEMINI_MODEL, Settings
 
 GEMINI_API_BASE_URL = "https://generativelanguage.googleapis.com/v1beta"
 _RETRYABLE_STATUS_CODES: frozenset[int] = frozenset({429, 500, 502, 503, 504})
@@ -101,7 +101,7 @@ class GeminiClient:
     def __init__(
         self,
         api_key: str,
-        model: str = "gemini-2.5-flash",
+        model: str = DEFAULT_GEMINI_MODEL,
         timeout_seconds: float = 60.0,
         max_retries: int = 3,
         base_url: str = GEMINI_API_BASE_URL,
@@ -109,7 +109,7 @@ class GeminiClient:
         sleep_fn: Callable[[float], None] = time.sleep,
     ) -> None:
         self.api_key = api_key.strip()
-        self.model = model.strip() or "gemini-2.5-flash"
+        self.model = model.strip() or DEFAULT_GEMINI_MODEL
         self.timeout_seconds = timeout_seconds
         self.max_retries = max_retries
         self.base_url = base_url.rstrip("/")

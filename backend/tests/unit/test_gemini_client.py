@@ -17,6 +17,13 @@ from app.services.ai.gemini_client import (
 )
 
 
+def test_default_model_supports_new_project_generation() -> None:
+    settings = Settings(_env_file=None)
+    assert settings.gemini_model == "gemini-3.5-flash-lite"
+    assert GeminiClient(api_key="test-only").model == settings.gemini_model
+    assert GeminiClient(api_key="test-only", model=" ").model == settings.gemini_model
+
+
 def test_settings_loads_gemini_configuration(tmp_path: Path) -> None:
     env_file = tmp_path / ".env"
     env_file.write_text(
