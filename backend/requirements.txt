@@ -26,6 +26,7 @@ svgpathtools>=1.6.0
 # Dataset Integration
 fiftyone>=1.0.0
 graphql-core>=3.2.6,<3.3
+huggingface_hub>=0.20.0
 
 # HTTP Client & Multimodal AI
 httpx>=0.27.0
