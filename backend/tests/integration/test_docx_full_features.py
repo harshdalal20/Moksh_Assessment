@@ -30,6 +30,7 @@ def _setup_app(tmp_path: Path) -> tuple[TestClient, Path, Path]:
     (storage_root / "originals").mkdir(parents=True, exist_ok=True)
 
     test_settings = Settings(
+        _env_file=None,
         DATABASE_URL=f"sqlite:///{db_file.as_posix()}",
         STORAGE_ROOT=storage_root.as_posix(),
         CORS_ORIGINS="http://localhost:5173",

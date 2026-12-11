@@ -201,7 +201,7 @@ export const UploadDrawingPage: React.FC<UploadDrawingPageProps> = ({
     }
   };
 
-  const handleAnalyzeUploadedWithGemini = async () => {
+  const handleAnalyzeUploadedWithLlm = async () => {
     if (!uploadedDrawing) {
       return;
     }
@@ -211,7 +211,7 @@ export const UploadDrawingPage: React.FC<UploadDrawingPageProps> = ({
     try {
       const res = await analyzeDrawingObjects(uploadedDrawing.id);
       setAiResultMsg(
-        `Gemini (${res.model}) detected ${res.predicted_count} object(s). Open in Viewer to inspect or correct predictions.`
+        `LLM detected ${res.predicted_count} object(s). Open in Viewer to inspect or correct predictions.`
       );
     } catch (err) {
       setError(extractApiErrorMessage(err));
@@ -406,10 +406,10 @@ export const UploadDrawingPage: React.FC<UploadDrawingPageProps> = ({
                   <button
                     type="button"
                     disabled={analyzingAi}
-                    onClick={() => void handleAnalyzeUploadedWithGemini()}
+                    onClick={() => void handleAnalyzeUploadedWithLlm()}
                     className="rounded-md border border-indigo-300 bg-indigo-50 px-3 py-1.5 text-xs font-medium text-indigo-700 hover:bg-indigo-100 disabled:opacity-50"
                   >
-                    {analyzingAi ? 'Analyzing…' : 'Analyze with Gemini'}
+                    {analyzingAi ? 'Analyzing…' : 'Analyze with LLM'}
                   </button>
                   <Link
                     to={`/drawings/${uploadedDrawing.id}`}

@@ -28,17 +28,20 @@ def _setup_test_app(
     tmp_path: Path,
     *,
     gemini_api_key: str = "AQ.test-key-0001",
+    deepseek_api_key: str = "",
 ) -> tuple[TestClient, Path, Path]:
     db_file = tmp_path / "ai_test.db"
     storage_root = tmp_path / "storage"
     (storage_root / "originals").mkdir(parents=True, exist_ok=True)
 
     test_settings = Settings(
+        _env_file=None,
         DATABASE_URL=f"sqlite:///{db_file.as_posix()}",
         STORAGE_ROOT=storage_root.as_posix(),
         CORS_ORIGINS="http://localhost:5173",
         GEMINI_API_KEY=gemini_api_key,
         GEMINI_MODEL="gemini-2.5-flash",
+        DEEPSEEK_API_KEY=deepseek_api_key,
     )
     engine = get_engine(test_settings.database_url)
     Base.metadata.create_all(bind=engine)
@@ -67,7 +70,7 @@ def test_ai_status_endpoint_reports_configuration_without_leaking_key(tmp_path: 
     assert res.status_code == 200
     body = res.json()
     assert body == {
-        "provider": "gemini",
+        "provider": "llm",
         "configured": True,
         "model": "gemini-2.5-flash",
     }
@@ -78,6 +81,43 @@ def test_ai_status_endpoint_reports_configuration_without_leaking_key(tmp_path: 
         res_off = unconfigured_client.get("/api/v1/ai/status")
     assert res_off.status_code == 200
     assert res_off.json()["configured"] is False
+
+
+def test_llm_status_and_async_job_keep_selected_provider_settings(tmp_path: Path, monkeypatch) -> None:
+    client, db_file, storage_root = _setup_test_app(
+        tmp_path, gemini_api_key="", deepseek_api_key="new-provider-secret",
+    )
+    _save_png(storage_root, "llm.png")
+    engine = get_engine(f"sqlite:///{db_file.as_posix()}")
+    with SessionLocal(bind=engine) as db:
+        drawing = Drawing(
+            filename="llm.png", source_type="user_upload", file_path="originals/llm.png",
+            mime_type="image/png", width=200, height=150, channels=3,
+            has_ground_truth=False, processing_status="completed",
+        )
+        db.add(drawing)
+        db.commit()
+        drawing_id = str(drawing.id)
+
+    received_settings = []
+    monkeypatch.setattr(
+        "app.api.supplementary.run_hybrid_extraction_job",
+        lambda **kwargs: received_settings.append(kwargs["settings"]),
+    )
+    # No lifespan worker: exercise the HTTP background-task handoff deterministically.
+    status = client.get("/api/v1/ai/status")
+    assert status.json() == {
+        "provider": "llm", "configured": True, "model": "deepseek/deepseek-v4.1-flash:free",
+    }
+    assert "new-provider-secret" not in status.text
+    response = client.post(f"/api/v1/supplementary/drawings/{drawing_id}/extract-async?mode=hybrid")
+    assert response.status_code == 202
+    assert len(received_settings) == 1
+    from app.services.ai.llm_client import LlmClient
+    selected = LlmClient.from_settings(received_settings[0])
+    assert isinstance(selected, LlmClient)
+    assert selected.api_key == "new-provider-secret"
+    assert "new-provider-secret" not in response.text
 
 
 def test_analyze_drawing_persists_predictions_and_preserves_ground_truth(
@@ -231,7 +271,7 @@ def test_supplementary_extract_uses_gemini_when_configured(
         assert res.status_code == 200
         body = res.json()
         assert body["extraction_method"] == "gemini"
-        assert "Gemini Vision Extracted" in body["attribution"]
+        assert "LLM Extracted" in body["attribution"]
         assert body["title_block"]["drawing_number"] == "DWG-99"
         assert body["bom_items"][0]["part_number"] == "BRK-01"
         assert body["annotations"][0]["annotation_type"] == "gdt"

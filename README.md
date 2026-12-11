@@ -10,7 +10,7 @@ A local Proof-of-Concept (POC) full-stack application for analyzing architectura
 - **Interactive Drawing Viewer**: Pan, wheel zoom, fit/reset, toggle bounding boxes, segmentation masks, and class labels, filter by any of the 30 classes, and click objects to jump to their region.
 - **Multi-format Drawing Upload**: Upload PNG/JPG, multi-page PDF, SVG, DXF, and STEP/STP files (up to 50 MB). Originals are preserved separately from per-sheet previews and programmatic vector text.
 - **STEP Assemblies & 3D Viewer**: Resolve product-definition and assembly-occurrence references into nested BOM rows, including repeated-component quantities. STEP drawings open in an interactive solid/surface viewport with orbit, pan, zoom, component isolation, and fit/reset. Open CASCADE WebAssembly tessellates the original in a browser worker; Three.js renders the resulting meshes.
-- **Hybrid Engineering Extraction**: Parse vector text programmatically, crop title blocks and BOM tables, and tile large raster drawings before selective Gemini extraction. OCR is available when Tesseract is installed. Title-block/BOM/callout overrides retain audit history.
+- **Hybrid Engineering Extraction**: Parse vector text programmatically, crop title blocks and BOM tables, and tile large raster drawings before selective LLM extraction. OCR is available when Tesseract is installed. Title-block/BOM/callout overrides retain audit history.
 - **Restart Recovery**: Async extraction requests and checkpoints are stored in PostgreSQL. A recovery worker resumes pending jobs and jobs whose processing lease expired after an interruption. See the recovery details below.
 - **Synthetic Revision A & B Comparison**: Compare deterministic synthetic Revision A / Revision B pairs (`sample_data/synthetic_revision_a/`, `synthetic_revision_b/`, `change_manifests/`) using class-aware 1-to-1 IoU matching, supporting OpenCV `absdiff` signals, and color-coded difference overlay PNGs.
 - **Annotation Corrections & Audit Trail**: Relabel objects while preserving `original_label`, updating class counts, and recording immutable `corrections` audit entries.
@@ -37,9 +37,19 @@ CORS_ORIGINS=http://localhost:5173
 DEFAULT_USER_IDENTITY=local-engineer
 FLOORPLANCAD_SUBSET_LIMIT=50
 VITE_API_BASE_URL=http://localhost:8000/api/v1
-GEMINI_API_KEY=
-GEMINI_MODEL=gemini-3.5-flash-lite
+DEEPSEEK_API_KEY=
+DEEPSEEK_BASE_URL=https://api.sandbase.ai/v1
+DEEPSEEK_MODEL=deepseek/deepseek-v4.1-flash:free
+LLM_TIMEOUT_SECONDS=60
+LLM_MAX_RETRIES=3
 ```
+
+The LLM client uses the SandBase key in `DEEPSEEK_API_KEY` for object analysis,
+engineering extraction, and revision summaries, including asynchronous jobs,
+retries, and restart recovery. Use the exact model ID above, not its display name.
+All credentials stay on the backend; the frontend displays only **LLM**.
+When `DEEPSEEK_API_KEY` is empty, the legacy `GEMINI_API_KEY` and `GEMINI_MODEL`
+settings remain supported. Keep provider keys out of `VITE_*` variables.
 
 ---
 
@@ -86,7 +96,7 @@ available on free services. Increase the service memory if your dataset workload
 requires it.
 
 Provide your Supabase `DATABASE_URL` and the exact Vercel frontend origin for
-`CORS_ORIGINS` when Render prompts. Add `GEMINI_API_KEY` in the Render environment
+`CORS_ORIGINS` when Render prompts. Add `DEEPSEEK_API_KEY` in the Render environment
 to enable AI extraction. The Blueprint keeps the existing Supabase database;
 it does not create another database. After Render is healthy, use its assigned
 HTTPS service URL as the frontend API host below.
@@ -100,13 +110,13 @@ output directory is `dist`.
 Set `VITE_API_BASE_URL` in Vercel to your deployed backend's public HTTPS URL
 including `/api/v1` (for example, `https://api.example.com/api/v1`). Set it for
 each deployment environment you use and redeploy after changing it: Vite embeds
-this value at build time. Never put database credentials or the Gemini key in
+this value at build time. Never put database credentials or an LLM API key in
 any `VITE_` variable. The frontend alone does not provide the API.
 
 Run the FastAPI backend on a host with persistent disk storage and a continuously
 running process. Its current filesystem uploads and polling recovery worker are
 not compatible with Vercel Functions without an architectural change. Configure
-`DATABASE_URL`, `GEMINI_API_KEY` (for AI extraction), an absolute persistent
+`DATABASE_URL`, `DEEPSEEK_API_KEY` (for LLM extraction), an absolute persistent
 `STORAGE_ROOT`, and `CORS_ORIGINS` containing the exact Vercel frontend origin.
 Preview deployment origins must also be allowed if previews access the API.
 Install Tesseract on the backend host to enable OCR. On Windows, install
@@ -168,7 +178,7 @@ npm run build
 
 Upload files in the Dataset Browser, then open the drawing viewer or Drawing Details. PDF packages expose sheet selection. STEP/STP files with valid solid or surface geometry load the 3D viewport automatically. A STEP file containing only product metadata can still supply BOM information, but has no surface mesh to display. Older STEP uploads must be uploaded again to rebuild their BOM using the reference-based assembly parser.
 
-Drawing Details offers synchronous and asynchronous extraction, job progress, checkpoint status, retry, and field overrides. Configure `GEMINI_API_KEY` for Gemini/hybrid extraction; install the Tesseract executable for OCR mode. Revision Comparison reports title-block, BOM and annotation changes alongside visual differences.
+Drawing Details offers synchronous and asynchronous extraction, job progress, checkpoint status, retry, and field overrides. Configure `DEEPSEEK_API_KEY` for LLM/hybrid extraction; install the Tesseract executable for OCR mode. Revision Comparison reports title-block, BOM and annotation changes alongside visual differences.
 
 The recovery worker polls committed async extraction jobs every two seconds. A job is claimed atomically; its lease is renewed every five seconds. After a server crash, a processing job becomes eligible for recovery when its last heartbeat is over 30 seconds old. Pending jobs can resume immediately. The selected extraction mode is persisted, and completed title-block, BOM and tile steps are reused. Failed jobs remain available for explicit retry. Recovery retries database access after outages without preventing the API from starting.
 

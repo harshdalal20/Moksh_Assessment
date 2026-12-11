@@ -32,7 +32,7 @@ class GeminiNotConfiguredError(GeminiServiceError):
 
     def __init__(
         self,
-        detail: str = "Gemini API key is not configured. Set GEMINI_API_KEY in .env to enable AI analysis.",
+        detail: str = "LLM is not configured. Contact your administrator to enable analysis.",
     ) -> None:
         super().__init__(
             detail=detail,
@@ -44,7 +44,7 @@ class GeminiNotConfiguredError(GeminiServiceError):
 class GeminiRateLimitError(GeminiServiceError):
     """Raised when Gemini API rate-limit retries are exhausted."""
 
-    def __init__(self, detail: str = "Gemini API rate limit exceeded. Please retry shortly.") -> None:
+    def __init__(self, detail: str = "LLM rate limit exceeded. Please retry shortly.") -> None:
         super().__init__(
             detail=detail,
             code="GEMINI_RATE_LIMITED",
@@ -143,6 +143,12 @@ class GeminiClient:
         if not self.api_key:
             raise GeminiNotConfiguredError()
 
+        request_body, headers = self._build_request(prompt, images, temperature)
+        return self._send_request(request_body, headers)
+
+    def _build_request(
+        self, prompt: str, images: Sequence[GeminiImageInput], temperature: float
+    ) -> tuple[dict[str, Any], dict[str, str]]:
         parts: list[dict[str, Any]] = [{"text": prompt}]
         for img in images:
             parts.append(
@@ -165,7 +171,14 @@ class GeminiClient:
             "Content-Type": "application/json",
             "x-goog-api-key": self.api_key,
         }
+        return request_body, headers
 
+    def _error_message(self, response: httpx.Response) -> str:
+        return _extract_error_message(response).replace(self.api_key, "[REDACTED]")
+
+    def _send_request(
+        self, request_body: dict[str, Any], headers: dict[str, str]
+    ) -> dict[str, Any]:
         last_exc: Exception | None = None
         url = self._endpoint_url()
 
@@ -179,7 +192,7 @@ class GeminiClient:
                         self._sleep(min(2.0**attempt, 8.0))
                         continue
                     raise GeminiServiceError(
-                        "Failed to reach Gemini API after retries.",
+                        "Failed to reach the LLM service. Please retry shortly.",
                         code="GEMINI_CONNECTION_ERROR",
                         status_code=status.HTTP_502_BAD_GATEWAY,
                     ) from exc
@@ -187,7 +200,7 @@ class GeminiClient:
                 if response.status_code == 200:
                     return self._decode_response_json(response)
 
-                err_msg = _extract_error_message(response)
+                err_msg = self._error_message(response)
                 if response.status_code in _RETRYABLE_STATUS_CODES and attempt < self.max_retries:
                     delay = _parse_retry_after(response.headers.get("Retry-After"))
                     if delay is None:
@@ -199,7 +212,7 @@ class GeminiClient:
                     raise GeminiRateLimitError(err_msg)
                 if response.status_code in {401, 403}:
                     raise GeminiServiceError(
-                        f"Gemini API authentication failed: {err_msg}",
+                        "LLM authentication failed. Contact your administrator.",
                         code="GEMINI_AUTH_ERROR",
                         status_code=status.HTTP_502_BAD_GATEWAY,
                     )
@@ -210,7 +223,7 @@ class GeminiClient:
                 )
 
         raise GeminiServiceError(
-            f"Gemini request failed: {last_exc or 'unknown error'}",
+            "LLM request failed. Please retry shortly.",
             code="GEMINI_API_ERROR",
             status_code=status.HTTP_502_BAD_GATEWAY,
         )

@@ -73,14 +73,14 @@ export const AppLayout: React.FC = () => {
             </div>
             {aiStatus && (
               <div className="flex items-center gap-1.5">
-                <span>AI:</span>
+                <span>LLM:</span>
                 {aiStatus.configured ? (
                   <StatusBadge
                     status="ok"
-                    label={`Gemini (${aiStatus.model})`}
+                    label="Ready"
                   />
                 ) : (
-                  <StatusBadge status="pending" label="Gemini Off" />
+                  <StatusBadge status="pending" label="Off" />
                 )}
               </div>
             )}

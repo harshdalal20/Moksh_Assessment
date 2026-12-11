@@ -11,6 +11,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_ENV_FILE = REPO_ROOT / ".env"
 DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
+DEFAULT_LLM_MODEL = "deepseek/deepseek-v4.1-flash:free"
+DEFAULT_LLM_BASE_URL = "https://api.sandbase.ai/v1"
 
 
 class Settings(BaseSettings):
@@ -34,6 +36,13 @@ class Settings(BaseSettings):
     )
     gemini_api_key: str = Field(default="", alias="GEMINI_API_KEY")
     gemini_model: str = Field(default=DEFAULT_GEMINI_MODEL, alias="GEMINI_MODEL")
+    deepseek_api_key: str = Field(default="", alias="DEEPSEEK_API_KEY")
+    deepseek_model: str = Field(default=DEFAULT_LLM_MODEL, alias="DEEPSEEK_MODEL")
+    deepseek_base_url: str = Field(
+        default=DEFAULT_LLM_BASE_URL, alias="DEEPSEEK_BASE_URL"
+    )
+    llm_timeout_seconds: float = Field(default=60.0, ge=5.0, le=300.0, alias="LLM_TIMEOUT_SECONDS")
+    llm_max_retries: int = Field(default=3, ge=0, le=10, alias="LLM_MAX_RETRIES")
     tesseract_cmd: str = Field(default="", alias="TESSERACT_CMD")
     gemini_timeout_seconds: float = Field(
         default=60.0, ge=5.0, le=300.0, alias="GEMINI_TIMEOUT_SECONDS"
@@ -44,6 +53,20 @@ class Settings(BaseSettings):
     def gemini_configured(self) -> bool:
         """Return True when a non-empty Gemini API key is configured."""
         return bool(self.gemini_api_key.strip())
+
+    @property
+    def deepseek_configured(self) -> bool:
+        return bool(self.deepseek_api_key.strip())
+
+    @property
+    def llm_configured(self) -> bool:
+        return self.deepseek_configured or self.gemini_configured
+
+    @property
+    def llm_model(self) -> str:
+        if self.deepseek_configured:
+            return self.deepseek_model.strip() or DEFAULT_LLM_MODEL
+        return self.gemini_model
 
     @property
     def cors_origins_list(self) -> list[str]:

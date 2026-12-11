@@ -480,9 +480,9 @@ export const SupplementaryPage: React.FC = () => {
                 }
                 className="mt-1 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none"
               >
-                <option value="auto">Hybrid Auto (Vector + Cropped Gemini / OCR)</option>
-                <option value="hybrid">Hybrid Tiled (Gemini Crops)</option>
-                <option value="gemini">Gemini Full-Sheet Vision</option>
+                <option value="auto">Hybrid Auto (Vector + LLM / OCR)</option>
+                <option value="hybrid">Hybrid Tiled (LLM)</option>
+                <option value="gemini">LLM Full-Sheet Analysis</option>
                 <option value="ocr">Tesseract OCR Only</option>
               </select>
             </div>

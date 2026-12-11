@@ -183,7 +183,7 @@ export const DrawingViewerPage: React.FC = () => {
     }
   };
 
-  const handleAnalyzeWithGemini = async () => {
+  const handleAnalyzeWithLlm = async () => {
     if (!drawingId) {
       return;
     }
@@ -200,7 +200,7 @@ export const DrawingViewerPage: React.FC = () => {
       setHasGroundTruth(objectsRes.has_ground_truth);
       setCounts(countsRes);
       setAnalyzeMessage(
-        `Gemini (${res.model}) detected ${res.predicted_count} predicted object(s).`
+        `LLM detected ${res.predicted_count} predicted object(s).`
       );
     } catch (err) {
       setAnalyzeError(extractApiErrorMessage(err));
@@ -274,10 +274,10 @@ export const DrawingViewerPage: React.FC = () => {
           <button
             type="button"
             disabled={analyzing}
-            onClick={() => void handleAnalyzeWithGemini()}
+            onClick={() => void handleAnalyzeWithLlm()}
             className="rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {analyzing ? 'Analyzing with Gemini…' : 'Analyze Objects (Gemini)'}
+            {analyzing ? 'Analyzing with LLM…' : 'Analyze Objects (LLM)'}
           </button>
           <Link
             to={`/drawings/${drawingId}/analysis${
@@ -306,7 +306,7 @@ export const DrawingViewerPage: React.FC = () => {
 
       {analyzeError && (
         <ErrorBanner
-          title="Gemini object analysis failed"
+          title="LLM object analysis failed"
           message={analyzeError}
         />
       )}

@@ -232,7 +232,7 @@ def _build_supplementary_detail_response(
     ).all()
 
     if extraction_method in {"gemini", "hybrid_gemini"}:
-        attribution = f"Gemini Vision Extracted ({drawing.source_type})"
+        attribution = f"LLM Extracted ({drawing.source_type})"
     elif extraction_method == "tesseract_ocr":
         attribution = f"Tesseract OCR Extracted ({drawing.source_type})"
     elif drawing.source_type == "supplementary":
@@ -412,7 +412,7 @@ def extract_drawing_async(
         db,
         job_type="hybrid_extraction",
         target_id=drawing.id,
-        initial_message=f"Queued async hybrid extraction (mode={mode}) for '{drawing.filename}'.",
+        initial_message=f"Queued async hybrid extraction (mode={'llm' if mode == 'gemini' else mode}) for '{drawing.filename}'.",
         total_steps=4,
         initial_checkpoints={"completed_steps": [], "data": {}, "request": {"mode": mode}},
     )
@@ -425,6 +425,7 @@ def extract_drawing_async(
         gemini_api_key=settings.gemini_api_key,
         gemini_model=settings.gemini_model,
         mode=mode,
+        settings=settings,
     )
     return ProcessingJobSchema.model_validate(job)
 

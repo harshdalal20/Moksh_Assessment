@@ -10,6 +10,7 @@ from typing import Any, Literal
 from app.core.classes import FLOORPLANCAD_CLASSES, is_valid_class_name
 from app.core.config import Settings
 from app.services.ai.gemini_client import GeminiClient, GeminiImageInput
+from app.services.ai.llm_client import LlmClient
 from app.services.extraction.coordinates import clamp_normalized_bbox
 from app.services.extraction.ocr_extractor import (
     ExtractedAnnotation,
@@ -81,7 +82,7 @@ def detect_floorplan_objects_with_gemini(
     client: GeminiClient | None = None,
 ) -> list[GeminiDetectedObject]:
     """Identify FloorPlanCAD-taxonomy objects on a drawing image using Gemini Vision."""
-    gemini = client or GeminiClient.from_settings(settings)
+    gemini = client or LlmClient.from_settings(settings)
     allowed_classes = ", ".join(cls.name for cls in FLOORPLANCAD_CLASSES)
 
     prompt = (
@@ -144,7 +145,7 @@ def extract_engineering_fields_with_gemini(
     client: GeminiClient | None = None,
 ) -> OcrExtractionResult:
     """Extract Title Block, Bill of Materials, and Dimension/GD&T callouts via Gemini Vision."""
-    gemini = client or GeminiClient.from_settings(settings)
+    gemini = client or LlmClient.from_settings(settings)
 
     prompt = (
         "You are a mechanical and architectural engineering drawing parser.\n"
@@ -298,7 +299,7 @@ def summarize_revision_diff_with_gemini(
     client: GeminiClient | None = None,
 ) -> RevisionAiSummary:
     """Generate a concise engineering diff explanation comparing Revision A and Revision B."""
-    gemini = client or GeminiClient.from_settings(settings)
+    gemini = client or LlmClient.from_settings(settings)
 
     compact_diffs = list(diffs)[:40]
     prompt = (

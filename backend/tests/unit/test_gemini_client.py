@@ -43,12 +43,12 @@ def test_settings_loads_gemini_configuration(tmp_path: Path) -> None:
     assert settings.gemini_model == "gemini-2.5-flash"
     assert settings.gemini_max_retries == 4
 
-    empty_settings = Settings(DATABASE_URL="sqlite:///./test.db", GEMINI_API_KEY="")
+    empty_settings = Settings(_env_file=None, DATABASE_URL="sqlite:///./test.db", GEMINI_API_KEY="")
     assert empty_settings.gemini_configured is False
 
 
 def test_gemini_client_raises_when_unconfigured() -> None:
-    settings = Settings(DATABASE_URL="sqlite:///./test.db", GEMINI_API_KEY="   ")
+    settings = Settings(_env_file=None, DATABASE_URL="sqlite:///./test.db", GEMINI_API_KEY="   ")
     with pytest.raises(GeminiNotConfiguredError) as exc_info:
         GeminiClient.from_settings(settings)
     assert exc_info.value.status_code == 503

@@ -110,6 +110,7 @@ class RecoveryWorker:
                     job_id, target_id, self.settings.database_url,
                     str(self.settings.storage_root_path), self.settings.gemini_api_key,
                     self.settings.gemini_model, mode=request.get("mode", "auto"),
+                    settings=self.settings,
                 )
 
     def _run(self):

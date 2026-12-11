@@ -55,11 +55,11 @@ def _get_class_id_map(db: Session) -> dict[str, int]:
 
 @router.get("/ai/status", response_model=AiStatusResponse)
 def get_ai_status(settings: Settings = Depends(get_settings)) -> AiStatusResponse:
-    """Return whether Gemini AI is configured and which model is active."""
+    """Return LLM availability without exposing private provider configuration."""
     return AiStatusResponse(
-        provider="gemini",
-        configured=settings.gemini_configured,
-        model=settings.gemini_model,
+        provider="llm",
+        configured=settings.llm_configured,
+        model=settings.llm_model,
     )
 
 
@@ -96,9 +96,9 @@ def analyze_drawing_with_gemini(
         db,
         job_type="drawing_upload",
         target_id=drawing.id,
-        initial_message=f"Starting Gemini ({settings.gemini_model}) symbol analysis for '{drawing.filename}'.",
+        initial_message=f"Starting LLM symbol analysis for '{drawing.filename}'.",
     )
-    mark_processing(db, job.id, "Sending drawing to Gemini Vision API.")
+    mark_processing(db, job.id, "Sending drawing for LLM analysis.")
 
     try:
         detections = detect_floorplan_objects_with_gemini(
@@ -151,12 +151,12 @@ def analyze_drawing_with_gemini(
     mark_completed(
         db,
         job.id,
-        f"Gemini detected {len(created_objects)} predicted object(s).",
+        f"LLM detected {len(created_objects)} predicted object(s).",
     )
 
     return DrawingAnalyzeResponse(
         drawing_id=drawing.id,
-        model=settings.gemini_model,
+        model=settings.llm_model,
         predicted_count=len(created_objects),
         job_id=job.id,
         items=[

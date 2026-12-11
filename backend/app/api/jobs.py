@@ -52,6 +52,7 @@ def retry_processing_job(
             settings.gemini_api_key,
             settings.gemini_model,
             mode=(existing.checkpoints or {}).get("request", {}).get("mode", "auto"),
+            settings=settings,
         )
     else:
         job = retry_job(db, job_id, background_tasks=background_tasks)

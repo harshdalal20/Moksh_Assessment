@@ -21,6 +21,7 @@ from app.services.ai.drawing_ai import (
     _safe_int,
 )
 from app.services.ai.gemini_client import GeminiClient, GeminiImageInput
+from app.services.ai.llm_client import LlmClient
 from app.services.extraction.ocr_extractor import (
     ExtractedAnnotation,
     ExtractedBomItem,
@@ -432,7 +433,7 @@ def run_hybrid_extraction(
 ) -> HybridExtractionOutput:
     """Execute programmatic + high-res crop/tile + selective Gemini extraction with checkpoints."""
     use_gemini = mode in {"gemini", "hybrid"} or (
-        mode == "auto" and settings.gemini_configured
+        mode == "auto" and settings.llm_configured
     )
     storage_paths = ensure_storage_directories(settings.storage_root_path)
 
@@ -524,7 +525,7 @@ def run_hybrid_extraction(
         return output
 
     # Hybrid Gemini mode: generate high-res region crops and tiles
-    gemini = gemini_client or GeminiClient.from_settings(settings)
+    gemini = gemini_client or LlmClient.from_settings(settings)
     crops = generate_high_res_crops_and_tiles(
         image_path, storage_paths.processed, prefix=str(drawing.id)
     )
@@ -659,6 +660,8 @@ def run_hybrid_extraction_job(
     gemini_api_key: str,
     gemini_model: str,
     mode: Literal["auto", "gemini", "ocr", "hybrid"] = "auto",
+    *,
+    settings: Settings | None = None,
 ) -> None:
     """Background-task entrypoint for checkpointed asynchronous hybrid extraction."""
     from app.workers.recovery import claim_job, heartbeat
@@ -667,7 +670,8 @@ def run_hybrid_extraction_job(
         return
     with heartbeat(database_url, job_id):
         _run_claimed_hybrid_job(
-            job_id, drawing_id, database_url, storage_root, gemini_api_key, gemini_model, mode
+            job_id, drawing_id, database_url, storage_root, gemini_api_key, gemini_model, mode,
+            settings=settings,
         )
 
 
@@ -675,9 +679,11 @@ def _run_claimed_hybrid_job(
     job_id: UUID, drawing_id: UUID, database_url: str, storage_root: str,
     gemini_api_key: str, gemini_model: str,
     mode: Literal["auto", "gemini", "ocr", "hybrid"] = "auto",
+    *,
+    settings: Settings | None = None,
 ) -> None:
     engine = get_engine(database_url)
-    settings = Settings(
+    settings = settings or Settings(
         DATABASE_URL=database_url,
         STORAGE_ROOT=storage_root,
         GEMINI_API_KEY=gemini_api_key,

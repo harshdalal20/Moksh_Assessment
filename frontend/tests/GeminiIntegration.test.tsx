@@ -4,16 +4,29 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DrawingViewerPage } from '../src/pages/DrawingViewerPage';
 import { RevisionComparisonPage } from '../src/pages/RevisionComparisonPage';
+import { AppLayout } from '../src/components/AppLayout';
 import * as aiService from '../src/services/aiService';
+import * as apiService from '../src/services/api';
 import * as drawingService from '../src/services/drawingService';
 import * as revisionService from '../src/services/revisionService';
 
-describe('Gemini AI UI integrations', () => {
+describe('LLM UI integrations', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
   });
 
-  it('triggers Gemini object analysis from DrawingViewerPage and displays predictions', async () => {
+  it('shows LLM availability in the header without exposing provider details', async () => {
+    vi.spyOn(apiService, 'checkHealth').mockResolvedValue({ status: 'ok', database: 'connected' });
+    vi.spyOn(aiService, 'getAiStatus').mockResolvedValue({
+      provider: 'sandbase', configured: true, model: 'deepseek/deepseek-v4.1-flash:free',
+    });
+    render(<MemoryRouter><AppLayout /></MemoryRouter>);
+    expect(await screen.findByText('LLM:')).toBeInTheDocument();
+    expect(screen.getByText('Ready')).toBeInTheDocument();
+    expect(screen.queryByText(/sandbase|deepseek|gemini/i)).not.toBeInTheDocument();
+  });
+
+  it('triggers LLM object analysis without displaying the provider model', async () => {
     vi.spyOn(drawingService, 'listDrawingObjects')
       .mockResolvedValueOnce({
         drawing_id: 'upload-1',
@@ -73,7 +86,7 @@ describe('Gemini AI UI integrations', () => {
       .spyOn(aiService, 'analyzeDrawingObjects')
       .mockResolvedValue({
         drawing_id: 'upload-1',
-        model: 'gemini-2.5-flash',
+        model: 'deepseek/deepseek-v4.1-flash:free',
         predicted_count: 1,
         job_id: 'job-ai-1',
         items: [],
@@ -89,24 +102,25 @@ describe('Gemini AI UI integrations', () => {
 
     await waitFor(() => {
       expect(
-        screen.getByRole('button', { name: 'Analyze Objects (Gemini)' })
+        screen.getByRole('button', { name: 'Analyze Objects (LLM)' })
       ).toBeInTheDocument();
     });
 
     fireEvent.click(
-      screen.getByRole('button', { name: 'Analyze Objects (Gemini)' })
+      screen.getByRole('button', { name: 'Analyze Objects (LLM)' })
     );
 
     await waitFor(() => {
       expect(
-        screen.getByText(/Gemini \(gemini-2\.5-flash\) detected 1 predicted object/i)
+        screen.getByText(/LLM detected 1 predicted object/i)
       ).toBeInTheDocument();
     });
     expect(analyzeSpy).toHaveBeenCalledWith('upload-1');
+    expect(screen.queryByText(/sandbase|deepseek|gemini/i)).not.toBeInTheDocument();
     expect(screen.getByTestId('object-overlay-pred-1')).toBeInTheDocument();
   });
 
-  it('summarizes revision diffs with Gemini AI on RevisionComparisonPage', async () => {
+  it('summarizes revision diffs with LLM without displaying the provider model', async () => {
     vi.spyOn(revisionService, 'listRevisionPairs').mockResolvedValue([
       {
         pair_key: 'synthetic_pair_001',
@@ -197,7 +211,7 @@ describe('Gemini AI UI integrations', () => {
       .mockResolvedValue({
         comparison_id: 'comp-ai-1',
         pair_key: 'synthetic_pair_001',
-        model: 'gemini-2.5-flash',
+        model: 'deepseek/deepseek-v4.1-flash:free',
         summary: 'Added one sink fixture in the utility room.',
         highlights: ['Added sink at upper right'],
         engineering_impact: 'Update plumbing connection schedule.',
@@ -219,12 +233,12 @@ describe('Gemini AI UI integrations', () => {
 
     await waitFor(() => {
       expect(
-        screen.getByRole('button', { name: 'Explain Changes (Gemini)' })
+        screen.getByRole('button', { name: 'Explain Changes (LLM)' })
       ).toBeInTheDocument();
     });
 
     fireEvent.click(
-      screen.getByRole('button', { name: 'Explain Changes (Gemini)' })
+      screen.getByRole('button', { name: 'Explain Changes (LLM)' })
     );
 
     await waitFor(() => {
@@ -233,6 +247,7 @@ describe('Gemini AI UI integrations', () => {
       ).toBeInTheDocument();
     });
     expect(summarizeSpy).toHaveBeenCalledWith('comp-ai-1');
+    expect(screen.queryByText(/sandbase|deepseek|gemini/i)).not.toBeInTheDocument();
     expect(screen.getByText('Added sink at upper right')).toBeInTheDocument();
   });
 });
