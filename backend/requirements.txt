@@ -1,0 +1,33 @@
+# Web Framework & ASGI Server
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+python-multipart>=0.0.9
+
+# Validation & Settings
+pydantic>=2.7.0
+pydantic-settings>=2.3.0
+
+# Database & Migrations
+sqlalchemy>=2.0.30
+alembic>=1.13.0
+psycopg[binary]>=3.1.18
+
+# Image Processing & Numerical Computing
+opencv-python>=4.9.0
+pillow>=10.3.0
+numpy>=1.26.4
+pytesseract>=0.3.10
+
+# Multi-Format CAD & PDF Parsing
+pymupdf>=1.25.0
+ezdxf>=1.3.0
+svgpathtools>=1.6.0
+
+# Dataset Integration
+fiftyone>=1.0.0
+
+# HTTP Client & Multimodal AI
+httpx>=0.27.0
+
+# Testing
+pytest>=8.2.0

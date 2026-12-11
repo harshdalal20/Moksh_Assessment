@@ -1,0 +1,174 @@
+{
+  "sample_id": "rev_b_001",
+  "source_sample_id": "floorplancad_sub_001",
+  "is_synthetic": true,
+  "revision_label": "B",
+  "image_filename": "rev_b_001.png",
+  "width": 1000,
+  "height": 800,
+  "ground_truth": {
+    "detections": [
+      {
+        "label": "wall",
+        "bounding_box": [
+          0.05,
+          0.05,
+          0.9,
+          0.03
+        ],
+        "mask": {
+          "polygons": [
+            [
+              [
+                50,
+                40
+              ],
+              [
+                950,
+                40
+              ],
+              [
+                950,
+                64
+              ],
+              [
+                50,
+                64
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "label": "wall",
+        "bounding_box": [
+          0.05,
+          0.92,
+          0.9,
+          0.03
+        ],
+        "mask": {
+          "polygons": [
+            [
+              [
+                50,
+                736
+              ],
+              [
+                950,
+                736
+              ],
+              [
+                950,
+                760
+              ],
+              [
+                50,
+                760
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "label": "wall",
+        "bounding_box": [
+          0.05,
+          0.05,
+          0.03,
+          0.9
+        ]
+      },
+      {
+        "label": "wall",
+        "bounding_box": [
+          0.92,
+          0.05,
+          0.03,
+          0.9
+        ]
+      },
+      {
+        "label": "single_door",
+        "bounding_box": [
+          0.23,
+          0.84,
+          0.08,
+          0.08
+        ]
+      },
+      {
+        "label": "double_door",
+        "bounding_box": [
+          0.45,
+          0.08,
+          0.12,
+          0.08
+        ]
+      },
+      {
+        "label": "window",
+        "bounding_box": [
+          0.25,
+          0.05,
+          0.14,
+          0.03
+        ]
+      },
+      {
+        "label": "sofa",
+        "bounding_box": [
+          0.19,
+          0.25,
+          0.2,
+          0.12
+        ]
+      },
+      {
+        "label": "table",
+        "bounding_box": [
+          0.45,
+          0.35,
+          0.16,
+          0.14
+        ]
+      },
+      {
+        "label": "chair",
+        "bounding_box": [
+          0.42,
+          0.38,
+          0.04,
+          0.05
+        ]
+      },
+      {
+        "label": "chair",
+        "bounding_box": [
+          0.62,
+          0.38,
+          0.04,
+          0.05
+        ]
+      },
+      {
+        "label": "sink",
+        "bounding_box": [
+          0.72,
+          0.2,
+          0.08,
+          0.08
+        ]
+      },
+      {
+        "label": "chair",
+        "bounding_box": [
+          0.49,
+          0.52,
+          0.04,
+          0.05
+        ]
+      }
+    ]
+  }
+}

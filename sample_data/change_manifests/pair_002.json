@@ -1,0 +1,50 @@
+{
+  "pair_key": "synthetic_pair_002",
+  "is_synthetic": true,
+  "base_sample_id": "floorplancad_sub_002",
+  "revision_a_file": "sample_data/synthetic_revision_a/rev_a_002.png",
+  "revision_b_file": "sample_data/synthetic_revision_b/rev_b_002.png",
+  "expected_summary": {
+    "added": 1,
+    "removed": 1,
+    "moved": 1
+  },
+  "expected_changes": [
+    {
+      "change_type": "added",
+      "class_name": "toilet",
+      "bbox_b": [
+        0.78,
+        0.55,
+        0.08,
+        0.1
+      ]
+    },
+    {
+      "change_type": "removed",
+      "class_name": "half_height_cabinet",
+      "bbox_a": [
+        0.55,
+        0.14,
+        0.12,
+        0.06
+      ]
+    },
+    {
+      "change_type": "moved",
+      "class_name": "bed",
+      "bbox_a": [
+        0.12,
+        0.18,
+        0.2,
+        0.24
+      ],
+      "bbox_b": [
+        0.16,
+        0.18,
+        0.2,
+        0.24
+      ]
+    }
+  ]
+}

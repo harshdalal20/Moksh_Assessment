@@ -1,0 +1,75 @@
+{
+  "sample_id": "floorplancad_sub_005",
+  "dataset_name": "Voxel51/FloorPlanCAD",
+  "split": "test",
+  "image_filename": "floorplancad_sub_005.png",
+  "width": 900,
+  "height": 600,
+  "ground_truth": {
+    "detections": [
+      {
+        "label": "wall",
+        "bounding_box": [
+          0.05,
+          0.05,
+          0.9,
+          0.03
+        ]
+      },
+      {
+        "label": "wall",
+        "bounding_box": [
+          0.05,
+          0.92,
+          0.9,
+          0.03
+        ]
+      },
+      {
+        "label": "single_door",
+        "bounding_box": [
+          0.2,
+          0.84,
+          0.08,
+          0.08
+        ]
+      },
+      {
+        "label": "window",
+        "bounding_box": [
+          0.4,
+          0.05,
+          0.16,
+          0.03
+        ]
+      },
+      {
+        "label": "sofa",
+        "bounding_box": [
+          0.18,
+          0.28,
+          0.22,
+          0.14
+        ]
+      },
+      {
+        "label": "table",
+        "bounding_box": [
+          0.5,
+          0.3,
+          0.15,
+          0.15
+        ]
+      },
+      {
+        "label": "chair",
+        "bounding_box": [
+          0.45,
+          0.34,
+          0.04,
+          0.06
+        ]
+      }
+    ]
+  }
+}

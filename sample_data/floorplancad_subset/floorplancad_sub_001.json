@@ -1,0 +1,186 @@
+{
+  "sample_id": "floorplancad_sub_001",
+  "dataset_name": "Voxel51/FloorPlanCAD",
+  "split": "test",
+  "image_filename": "floorplancad_sub_001.png",
+  "width": 1000,
+  "height": 800,
+  "ground_truth": {
+    "detections": [
+      {
+        "label": "wall",
+        "bounding_box": [
+          0.05,
+          0.05,
+          0.9,
+          0.03
+        ],
+        "mask": {
+          "polygons": [
+            [
+              [
+                50,
+                40
+              ],
+              [
+                950,
+                40
+              ],
+              [
+                950,
+                64
+              ],
+              [
+                50,
+                64
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "label": "wall",
+        "bounding_box": [
+          0.05,
+          0.92,
+          0.9,
+          0.03
+        ],
+        "mask": {
+          "polygons": [
+            [
+              [
+                50,
+                736
+              ],
+              [
+                950,
+                736
+              ],
+              [
+                950,
+                760
+              ],
+              [
+                50,
+                760
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "label": "wall",
+        "bounding_box": [
+          0.05,
+          0.05,
+          0.03,
+          0.9
+        ]
+      },
+      {
+        "label": "wall",
+        "bounding_box": [
+          0.92,
+          0.05,
+          0.03,
+          0.9
+        ]
+      },
+      {
+        "label": "single_door",
+        "bounding_box": [
+          0.2,
+          0.84,
+          0.08,
+          0.08
+        ]
+      },
+      {
+        "label": "double_door",
+        "bounding_box": [
+          0.45,
+          0.08,
+          0.12,
+          0.08
+        ]
+      },
+      {
+        "label": "window",
+        "bounding_box": [
+          0.25,
+          0.05,
+          0.14,
+          0.03
+        ]
+      },
+      {
+        "label": "sofa",
+        "bounding_box": [
+          0.15,
+          0.25,
+          0.2,
+          0.12
+        ],
+        "mask": {
+          "polygons": [
+            [
+              [
+                150,
+                200
+              ],
+              [
+                350,
+                200
+              ],
+              [
+                350,
+                296
+              ],
+              [
+                150,
+                296
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "label": "table",
+        "bounding_box": [
+          0.45,
+          0.35,
+          0.16,
+          0.14
+        ]
+      },
+      {
+        "label": "chair",
+        "bounding_box": [
+          0.42,
+          0.38,
+          0.04,
+          0.05
+        ]
+      },
+      {
+        "label": "chair",
+        "bounding_box": [
+          0.62,
+          0.38,
+          0.04,
+          0.05
+        ]
+      },
+      {
+        "label": "tv_cabinet",
+        "bounding_box": [
+          0.15,
+          0.12,
+          0.18,
+          0.05
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+# Persistent disks require a paid Render service. Review the plan before creation.
+services:
+  - type: web
+    name: moksh-assessment-api
+    runtime: docker
+    repo: https://github.com/harshdalal20/Moksh_Assessment
+    branch: main
+    plan: starter
+    numInstances: 1
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/v1/health
+    disk:
+      name: drawing-storage
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: STORAGE_ROOT
+        value: /var/data
+      - key: DEFAULT_USER_IDENTITY
+        value: local-engineer
+      - key: FLOORPLANCAD_SUBSET_LIMIT
+        value: "50"

@@ -1,0 +1,102 @@
+{
+  "sample_id": "floorplancad_sub_003",
+  "dataset_name": "Voxel51/FloorPlanCAD",
+  "split": "test",
+  "image_filename": "floorplancad_sub_003.png",
+  "width": 800,
+  "height": 800,
+  "ground_truth": {
+    "detections": [
+      {
+        "label": "wall",
+        "bounding_box": [
+          0.06,
+          0.06,
+          0.88,
+          0.03
+        ]
+      },
+      {
+        "label": "gas_stove",
+        "bounding_box": [
+          0.12,
+          0.12,
+          0.1,
+          0.08
+        ]
+      },
+      {
+        "label": "refrigerator",
+        "bounding_box": [
+          0.25,
+          0.12,
+          0.09,
+          0.1
+        ]
+      },
+      {
+        "label": "washing_machine",
+        "bounding_box": [
+          0.38,
+          0.12,
+          0.08,
+          0.08
+        ]
+      },
+      {
+        "label": "sink",
+        "bounding_box": [
+          0.5,
+          0.12,
+          0.09,
+          0.07
+        ]
+      },
+      {
+        "label": "bath",
+        "bounding_box": [
+          0.12,
+          0.45,
+          0.18,
+          0.1
+        ]
+      },
+      {
+        "label": "bath_tub",
+        "bounding_box": [
+          0.12,
+          0.62,
+          0.2,
+          0.12
+        ]
+      },
+      {
+        "label": "toilet",
+        "bounding_box": [
+          0.42,
+          0.48,
+          0.07,
+          0.09
+        ]
+      },
+      {
+        "label": "squat_toilet",
+        "bounding_box": [
+          0.55,
+          0.48,
+          0.07,
+          0.09
+        ]
+      },
+      {
+        "label": "urinal",
+        "bounding_box": [
+          0.68,
+          0.48,
+          0.06,
+          0.07
+        ]
+      }
+    ]
+  }
+}

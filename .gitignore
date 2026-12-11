@@ -1,0 +1,43 @@
+# Credentials and local environment configuration
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+
+# Installed dependencies and Python environments
+node_modules/
+.venv/
+venv/
+env/
+
+# Reproducible build output and caches
+dist/
+build/
+__pycache__/
+*.py[cod]
+*.tsbuildinfo
+.pytest_cache/
+.pip-cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+coverage/
+*.log
+
+# Runtime uploads and derived drawing files; provision separately in production
+/storage/
+*.db
+*.sqlite
+*.sqlite3
+
+# Machine-specific tools and deployment credentials
+.vscode/
+.idea/
+.vercel/
+/.agents/
+/.specify/
+.DS_Store
+Thumbs.db

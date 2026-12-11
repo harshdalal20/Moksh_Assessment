@@ -1,0 +1,110 @@
+{
+  "sample_id": "floorplancad_sub_004",
+  "dataset_name": "Voxel51/FloorPlanCAD",
+  "split": "test",
+  "image_filename": "floorplancad_sub_004.png",
+  "width": 960,
+  "height": 720,
+  "ground_truth": {
+    "detections": [
+      {
+        "label": "wall",
+        "bounding_box": [
+          0.05,
+          0.05,
+          0.9,
+          0.03
+        ]
+      },
+      {
+        "label": "stair",
+        "bounding_box": [
+          0.12,
+          0.18,
+          0.22,
+          0.18
+        ],
+        "mask": {
+          "polygons": [
+            [
+              [
+                115,
+                130
+              ],
+              [
+                326,
+                130
+              ],
+              [
+                326,
+                259
+              ],
+              [
+                115,
+                259
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "label": "elevator",
+        "bounding_box": [
+          0.4,
+          0.18,
+          0.14,
+          0.14
+        ]
+      },
+      {
+        "label": "escalator",
+        "bounding_box": [
+          0.6,
+          0.18,
+          0.24,
+          0.12
+        ]
+      },
+      {
+        "label": "parking",
+        "bounding_box": [
+          0.15,
+          0.55,
+          0.28,
+          0.3
+        ],
+        "mask": {
+          "polygons": [
+            [
+              [
+                144,
+                396
+              ],
+              [
+                413,
+                396
+              ],
+              [
+                413,
+                612
+              ],
+              [
+                144,
+                612
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "label": "single_door",
+        "bounding_box": [
+          0.36,
+          0.36,
+          0.06,
+          0.08
+        ]
+      }
+    ]
+  }
+}

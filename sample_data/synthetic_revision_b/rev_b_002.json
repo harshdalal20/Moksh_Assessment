@@ -1,0 +1,112 @@
+{
+  "sample_id": "rev_b_002",
+  "source_sample_id": "floorplancad_sub_002",
+  "is_synthetic": true,
+  "revision_label": "B",
+  "image_filename": "rev_b_002.png",
+  "width": 1024,
+  "height": 768,
+  "ground_truth": {
+    "detections": [
+      {
+        "label": "wall",
+        "bounding_box": [
+          0.05,
+          0.05,
+          0.9,
+          0.03
+        ]
+      },
+      {
+        "label": "wall",
+        "bounding_box": [
+          0.05,
+          0.92,
+          0.9,
+          0.03
+        ]
+      },
+      {
+        "label": "sliding_door",
+        "bounding_box": [
+          0.3,
+          0.05,
+          0.16,
+          0.04
+        ]
+      },
+      {
+        "label": "bay_window",
+        "bounding_box": [
+          0.6,
+          0.04,
+          0.18,
+          0.05
+        ]
+      },
+      {
+        "label": "blind_window",
+        "bounding_box": [
+          0.05,
+          0.35,
+          0.03,
+          0.14
+        ]
+      },
+      {
+        "label": "opening_symbol",
+        "bounding_box": [
+          0.48,
+          0.45,
+          0.08,
+          0.03
+        ]
+      },
+      {
+        "label": "bed",
+        "bounding_box": [
+          0.16,
+          0.18,
+          0.2,
+          0.24
+        ]
+      },
+      {
+        "label": "bedside_cupboard",
+        "bounding_box": [
+          0.12,
+          0.12,
+          0.05,
+          0.05
+        ]
+      },
+      {
+        "label": "wardrobe",
+        "bounding_box": [
+          0.36,
+          0.14,
+          0.08,
+          0.22
+        ]
+      },
+      {
+        "label": "high_cabinet",
+        "bounding_box": [
+          0.72,
+          0.14,
+          0.1,
+          0.08
+        ]
+      },
+      {
+        "label": "toilet",
+        "bounding_box": [
+          0.78,
+          0.55,
+          0.08,
+          0.1
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "sample_id": "supp_bracket_001",
+  "is_supplementary": true,
+  "attribution": "Supplementary Sample \u2014 Not from FloorPlanCAD",
+  "image_filename": "supp_bracket_001.png",
+  "width": 1200,
+  "height": 800,
+  "title_block": {
+    "drawing_number": "DWG-MT-2026-001",
+    "title": "Mounting Bracket Assembly",
+    "revision": "A",
+    "author": "M. Engineer",
+    "date": "2026-12-01",
+    "scale": "1:2",
+    "units": "mm"
+  },
+  "bom_items": [
+    {
+      "item_number": 1,
+      "part_number": "MT-BRK-101",
+      "description": "Base Mounting Plate",
+      "quantity": 1,
+      "material": "6061-T6 Aluminum"
+    },
+    {
+      "item_number": 2,
+      "part_number": "MT-FST-204",
+      "description": "M8x25 Hex Socket Cap Screw",
+      "quantity": 4,
+      "material": "Alloy Steel"
+    },
+    {
+      "item_number": 3,
+      "part_number": "MT-WSH-008",
+      "description": "M8 Flat Washer",
+      "quantity": 4,
+      "material": "Stainless Steel 304"
+    }
+  ],
+  "annotations": [
+    {
+      "annotation_type": "dimension",
+      "text": "120.0 +/- 0.1 mm (Overall Length)",
+      "bbox": [
+        0.12,
+        0.14,
+        0.4,
+        0.05
+      ]
+    },
+    {
+      "annotation_type": "dimension",
+      "text": "65.0 mm (Bracket Height)",
+      "bbox": [
+        0.03,
+        0.22,
+        0.08,
+        0.33
+      ]
+    },
+    {
+      "annotation_type": "gdt",
+      "text": "Position tolerance 0.05 mm relative to Datum A and B",
+      "bbox": [
+        0.18,
+        0.61,
+        0.21,
+        0.07
+      ]
+    }
+  ]
+}
