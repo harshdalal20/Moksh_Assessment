@@ -1,3 +1,4 @@
+
 """FloorPlanCAD subset loader supporting local_subset and Hugging Face / FiftyOne."""
 
 from __future__ import annotations
@@ -57,31 +58,89 @@ def _persist_sample(
     result: IngestionResult,
 ) -> None:
     """Validate one FloorPlanCAD sample, copy its image, and persist DB records."""
-    existing = db.scalar(
-        select(DrawingSample.id).where(DrawingSample.sample_id == sample_id)
-    )
-    if existing is not None:
-        result.skipped_count += 1
-        msg = f"Sample '{sample_id}' is already ingested; skipping duplicate."
-        result.warnings.append(msg)
-        logger.info(msg)
-        return
 
+    # Check whether this sample already exists in the database.
+    existing = db.scalar(
+        select(DrawingSample).where(DrawingSample.sample_id == sample_id)
+    )
+
+    if existing is not None:
+        existing_drawing = db.get(Drawing, existing.drawing_id)
+
+        if existing_drawing is None:
+            result.skipped_count += 1
+            msg = (
+                f"Sample '{sample_id}' exists, but its drawing record "
+                "could not be found. Skipping."
+            )
+            result.warnings.append(msg)
+            logger.warning(msg)
+            return
+
+        # Resolve the existing image path from the database.
+        existing_file = storage_root / existing_drawing.file_path
+
+        # If the image exists, this sample is already fully ingested.
+        if existing_file.is_file():
+            result.skipped_count += 1
+            msg = f"Sample '{sample_id}' already exists with image; skipping."
+            result.warnings.append(msg)
+            logger.info(msg)
+            return
+
+        # The database record exists, but its image is missing.
+        # Restore the image without recreating the drawing or annotations.
+        try:
+            meta = read_image_metadata(image_path)
+
+            existing_file.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(image_path, existing_file)
+
+            existing_drawing.mime_type = meta.mime_type
+            existing_drawing.width = meta.width
+            existing_drawing.height = meta.height
+            existing_drawing.channels = meta.channels
+
+            db.commit()
+
+            result.ingested_count += 1
+            result.sample_ids.append(sample_id)
+
+            msg = f"Restored missing image for sample '{sample_id}'."
+            result.warnings.append(msg)
+            logger.info(msg)
+            return
+
+        except (ValueError, OSError) as exc:
+            db.rollback()
+            result.skipped_count += 1
+            msg = f"Could not restore image for sample '{sample_id}': {exc}"
+            result.warnings.append(msg)
+            logger.warning(msg)
+            return
+
+    # New sample: validate and persist its image and database records.
     try:
         meta = read_image_metadata(image_path)
-    except ValueError as exc:
+    except (ValueError, OSError) as exc:
         result.skipped_count += 1
-        msg = f"Skipping sample '{sample_id}' due to invalid/missing image '{image_path}': {exc}"
+        msg = (
+            f"Skipping sample '{sample_id}' due to invalid/missing "
+            f"image '{image_path}': {exc}"
+        )
         result.warnings.append(msg)
         logger.warning(msg)
         return
 
     paths = ensure_storage_directories(storage_root)
+
     ext = image_path.suffix.lower() if image_path.suffix else ".png"
     if ext not in {".png", ".jpg", ".jpeg"}:
         ext = ".png" if meta.mime_type == "image/png" else ".jpg"
+
     dest_filename = f"{sample_id}{ext}"
     dest_path = paths.originals / dest_filename
+
     shutil.copy2(image_path, dest_path)
 
     parse_res = parse_ground_truth_detections(
@@ -103,6 +162,7 @@ def _persist_sample(
         has_ground_truth=True,
         processing_status="completed",
     )
+
     db.add(drawing)
     db.flush()
 
@@ -119,6 +179,7 @@ def _persist_sample(
         class_id = class_id_by_name.get(ann.label)
         if class_id is None:
             continue
+
         db.add(
             DrawingObject(
                 drawing_id=drawing.id,
@@ -138,6 +199,7 @@ def _persist_sample(
         )
 
     db.commit()
+
     result.ingested_count += 1
     result.sample_ids.append(sample_id)
 
@@ -150,9 +212,13 @@ def _ingest_local_subset(
     subset_dir: Path,
 ) -> IngestionResult:
     """Load FloorPlanCAD samples from local JSON + image files."""
+
     result = IngestionResult()
+
     if not subset_dir.is_dir():
-        raise FileNotFoundError(f"Local subset directory does not exist: {subset_dir}")
+        raise FileNotFoundError(
+            f"Local subset directory does not exist: {subset_dir}"
+        )
 
     class_id_by_name = _get_class_id_map(db)
     json_files = sorted(subset_dir.glob("*.json"))[:limit]
@@ -170,6 +236,7 @@ def _ingest_local_subset(
         sample_id = str(payload.get("sample_id") or json_file.stem)
         image_filename = payload.get("image_filename") or f"{json_file.stem}.png"
         image_path = subset_dir / str(image_filename)
+
         gt = payload.get("ground_truth")
         detections = gt.get("detections") if isinstance(gt, dict) else None
 
@@ -178,7 +245,9 @@ def _ingest_local_subset(
             sample_id=sample_id,
             image_path=image_path,
             detections=detections,
-            dataset_name=str(payload.get("dataset_name") or "Voxel51/FloorPlanCAD"),
+            dataset_name=str(
+                payload.get("dataset_name") or "Voxel51/FloorPlanCAD"
+            ),
             split=str(payload.get("split") or "test"),
             source_metadata={
                 "source": "local_subset",
@@ -194,13 +263,16 @@ def _ingest_local_subset(
 
 def _fo_detection_to_dict(det: Any) -> dict[str, Any]:
     """Convert a FiftyOne Detection object into a parser-compatible dictionary."""
+
     out: dict[str, Any] = {
         "label": getattr(det, "label", None),
         "bounding_box": getattr(det, "bounding_box", None),
     }
+
     mask = getattr(det, "mask", None)
     if mask is not None:
         out["mask"] = mask.tolist() if hasattr(mask, "tolist") else mask
+
     return out
 
 
@@ -211,11 +283,13 @@ def _ingest_huggingface(
     storage_root: Path,
 ) -> IngestionResult:
     """Load FloorPlanCAD subset from Hugging Face via FiftyOne."""
+
     try:
         import fiftyone.utils.huggingface as fouh  # type: ignore[import-not-found]
     except ImportError as exc:
         raise RuntimeError(
-            "FiftyOne is not installed in the backend environment; use source='local_subset' or install fiftyone."
+            "FiftyOne is not installed in the backend environment; "
+            "use source='local_subset' or install fiftyone."
         ) from exc
 
     dataset = fouh.load_from_hub("Voxel51/FloorPlanCAD", max_samples=limit)
@@ -223,15 +297,24 @@ def _ingest_huggingface(
     result = IngestionResult()
 
     for sample in dataset:
-        sample_id = str(getattr(sample, "id", None) or Path(sample.filepath).stem)
+        sample_id = str(
+            getattr(sample, "id", None) or Path(sample.filepath).stem
+        )
         image_path = Path(sample.filepath)
+
         gt_field = getattr(sample, "ground_truth", None)
-        raw_dets = getattr(gt_field, "detections", None) if gt_field is not None else None
+        raw_dets = (
+            getattr(gt_field, "detections", None)
+            if gt_field is not None
+            else None
+        )
+
         detections = (
             [_fo_detection_to_dict(d) for d in raw_dets]
             if isinstance(raw_dets, list)
             else None
         )
+
         tags = list(getattr(sample, "tags", []) or [])
 
         _persist_sample(
@@ -263,6 +346,7 @@ def ingest_floorplancad_subset(
     subset_dir: Path | None = None,
 ) -> IngestionResult:
     """Ingest a FloorPlanCAD subset from local_subset or Hugging Face via FiftyOne."""
+
     if limit <= 0:
         raise ValueError("limit must be a positive integer.")
 
@@ -273,7 +357,12 @@ def ingest_floorplancad_subset(
             storage_root=storage_root,
             subset_dir=subset_dir or DEFAULT_LOCAL_SUBSET_DIR,
         )
+
     if source == "huggingface":
-        return _ingest_huggingface(db, limit=limit, storage_root=storage_root)
+        return _ingest_huggingface(
+            db,
+            limit=limit,
+            storage_root=storage_root,
+        )
 
     raise ValueError(f"Unsupported ingestion source: {source}")
