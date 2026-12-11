@@ -2,8 +2,6 @@
 
 A local Proof-of-Concept (POC) full-stack application for analyzing architectural CAD floor-plan drawings using `Voxel51/FloorPlanCAD`. Built with a **FastAPI** modular monolith backend, **Supabase (PostgreSQL)** persistence, **OpenCV/Pillow** image processing, and a **React + TypeScript + Tailwind CSS** interactive viewer.
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for detailed system architecture, IoU revision comparison math, and dataset limitation notes.
-
 ---
 
 ## Key Capabilities
@@ -30,7 +28,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for detailed system architectur
 
 ## Environment Configuration
 
-Copy `.env.example` to `.env` in the repository root and configure your Supabase PostgreSQL `DATABASE_URL`:
+Create a `.env` file in the repository root with the settings below and configure your Supabase PostgreSQL `DATABASE_URL`:
 
 ```env
 DATABASE_URL=postgresql+psycopg://<user>:<password>@<host>:5432/postgres?sslmode=require
@@ -128,8 +126,8 @@ stored drawing paths resolve on the new host; Git does not transfer uploads.
 `.gitignore` excludes real `.env` files, uploaded data, local dependency folders,
 and generated output. Keep `sample_data/`, Alembic migrations, lockfiles, and
 `frontend/public/licenses/`: application features or deployment builds use them.
-Tests, architecture documentation, feature specifications, and the exploratory
-notebook are retained as useful maintenance resources.
+Tests are retained for application maintenance. Development documents,
+notebooks, assignment files, and environment examples are excluded from Git.
 
 ---
 
@@ -181,6 +179,4 @@ The viewer dependencies are [Three.js](https://threejs.org/) and [occt-import-js
 - `frontend/` — React + TypeScript + Vite + Tailwind CSS SPA
 - `backend/` — FastAPI modular monolith, SQLAlchemy 2.0 models, Alembic migrations, OpenCV & IoU services, Pytest suite
 - `sample_data/` — Deterministic FloorPlanCAD subset, synthetic Revision A/B pairs, change manifests, and isolated supplementary engineering drawing samples
-- `docs/` — Architecture documentation (`docs/ARCHITECTURE.md`)
-- `specs/` — Spec Kit specifications, plans, data model, API contracts, and task list
-- `notebooks/` — Exploratory dataset notebook (`notebooks/dataset_exploration.ipynb`)
+- `deploy/` — Backend startup script used by the Render container

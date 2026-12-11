@@ -1,8 +1,6 @@
 # Credentials and local environment configuration
 .env
 .env.*
-!.env.example
-!.env.*.example
 *.pem
 *.key
 
@@ -41,3 +39,9 @@ coverage/
 /.specify/
 .DS_Store
 Thumbs.db
+
+# Local reference material excluded from the deployment repository
+/notebooks/
+/specs/
+/docs/
+/ASSIGNMENT_02_CAD_ENGINEERING_DRAWINGS 1.docx
