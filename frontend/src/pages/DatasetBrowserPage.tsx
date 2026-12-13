@@ -142,9 +142,11 @@ export const DatasetBrowserPage: React.FC = () => {
               <option value="local_subset">
                 Local Sample Subset (sample_data/floorplancad_subset)
               </option>
-              <option value="huggingface">
-                Hugging Face (Voxel51/FloorPlanCAD)
-              </option>
+              {import.meta.env.VITE_ENABLE_HUGGINGFACE === 'true' && (
+                <option value="huggingface">
+                  Hugging Face (Voxel51/FloorPlanCAD)
+                </option>
+              )}
             </select>
           </div>
 
